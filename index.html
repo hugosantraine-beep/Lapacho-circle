@@ -13,7 +13,7 @@
   --terra:#B4532A; --terra-soft:#F8E6DC;
   --green:#1F3A2E; --green-2:#2F5D3A; --pink:#E8559A; --pink-soft:#FCE8F1; --cream:#F6F1E7; --sand:#E6DECD;
   --ink:#1A231E; --muted:#56615A; --white:#FFFFFF;
-  --re:#2F5D3A; --be:#1E3A5F; --fp:#3B2A5A;
+  --re:#2F5D3A; --rs:#8A5A1F; --be:#1E3A5F; --fp:#3B2A5A;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5}
@@ -53,10 +53,6 @@ main{padding:20px 0 12px}
 .media img{width:100%;height:100%;object-fit:cover;display:block}
 .badges{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
 .badge{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;color:#fff;letter-spacing:.2px}
-.status{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;color:var(--ink)}
-.status.open{background:var(--pink);color:#fff}
-.status.funded{background:#fff;color:var(--muted)}
-.card.is-funded .media img{filter:grayscale(.55) brightness(.92)}
 .body{padding:15px 15px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .ref{font-size:12px;color:var(--muted);letter-spacing:.6px}
 .card h2{font-family:Fraunces,serif;font-weight:700;font-size:19px;line-height:1.2;margin:0}
@@ -94,7 +90,9 @@ main{padding:20px 0 12px}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;font-size:15px;margin-top:6px}
 .cta:hover{background:var(--green-2)}
 .cta svg{width:18px;height:18px}
-.cta.ghost{background:transparent;color:var(--muted);border:1px solid var(--sand);cursor:default}
+.notice{background:#fff;border:1px solid var(--sand);border-left:4px solid var(--rs);border-radius:14px;padding:14px 18px;margin:0 0 18px;font-size:14.5px}
+.notice b{display:block;margin-bottom:2px}
+.seller-note{font-size:12px;color:var(--muted);font-style:italic;margin-top:6px}
 .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--sand);border-radius:16px;padding:32px 20px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 
@@ -806,8 +804,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <p>Every opportunity shared in the community, in one place. Browse by channel, then message us privately for the full sheet.</p>
       <div class="stats">
         <div class="stat"><b id="s-open">0</b><span>open now</span></div>
-        <div class="stat" id="stat-funded"><b id="s-funded">0</b><span>already funded</span></div>
-        <div class="stat"><b>4</b><span>channels</span></div>
+        <div class="stat"><b id="s-ch">0</b><span>channels</span></div>
       </div>
     </div>
   </div>
@@ -820,6 +817,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </div>
 
 <main class="wrap">
+  <div id="channel-note" class="notice" hidden></div>
   <div id="map-wrap">
     <div id="map" role="region" aria-label="Map of opportunity locations"></div>
     <div class="map-note">Pins show the location of each project.</div>
@@ -854,23 +852,165 @@ svg.leaflet-image-layer.leaflet-interactive path {
 /* ============ EDIT HERE ============ */
 const WHATSAPP_NUMBER = "595982267930";   // international format, digits only
 const WHATSAPP_DISPLAY = "+595 982 267 930";
-const LAST_UPDATED = "25 December 2026";
+const LAST_UPDATED = "29 December 2026";
 
 const CHANNELS = {
-  "real-estate":       { label: "Real Estate",        color: "var(--re)" },
+  "real-estate":       { label: "Real Estate · Off-plan", color: "var(--re)" },
+  "resales":           { label: "Real Estate · Resales",  color: "var(--rs)",
+    notice: { title: "Commission included · notary fees on top",
+              text: "The agency commission is already included in the price shown. Notary fees for the property title are not included and are paid by the buyer." } },
   "business-equity":   { label: "Business & Equity",  color: "var(--be)" },
   "financial-products":{ label: "Financial Products", color: "var(--fp)" },
   "project-funding":   { label: "Project Funding",    color: "var(--terra)" }
 };
 
-/* status: "open" or "funded" */
 const OPPORTUNITIES = [
+  {
+    ref: "LC-RS-001",
+    channel: "resales",
+    kind: "apartment",
+    stage: "ready",
+    title: "1-bedroom · Life Recoleta · Recoleta",
+    location: "Recoleta · 700 m from Shopping Mariscal",
+    image: "img/rs-001.jpg",
+    highlight: "Furnished 1-bedroom with storage room, under USD 100k",
+    facts: [
+      "50 m² · 1 bedroom · sold furnished",
+      "Storage room (baulera) included",
+      "Building: 8 levels, 36 apartments · Petra's Life line (energy & pet friendly)",
+      "Pool, gym, climatized barbecue lounge, pet area, laundry, solarium deck"
+    ],
+    delivery: "Delivered November 2024",
+    payment: "Cash",
+    price: "USD 93,000",
+    priceNote: "Asking price, list of Oct 2026 · availability confirmed 29 Dec 2026 · USD 1,860/m²"
+  },
+  {
+    ref: "LC-RS-002",
+    channel: "resales",
+    kind: "apartment",
+    stage: "ready",
+    title: "1-bedroom · Forvm Molas López · Carmelitas",
+    location: "Carmelitas · 700 m from Shopping del Sol",
+    image: "img/rs-002.jpg",
+    highlight: "Furnished 1-bedroom with parking in a 28-level tower",
+    facts: [
+      "54 m² · 1 bedroom · sold furnished",
+      "Parking space included",
+      "Building: 28 levels, 100 apartments, 103 m high, on Asunción's corporate axis",
+      "Pool, rooftop, gym, climatized barbecue lounge, kids' playroom, laundry"
+    ],
+    delivery: "Delivered August 2023",
+    payment: "Cash",
+    price: "USD 127,000",
+    priceNote: "Asking price, list of Oct 2026 · availability confirmed 29 Dec 2026 · parking included"
+  },
+  {
+    ref: "LC-RS-003",
+    channel: "resales",
+    kind: "apartment",
+    stage: "ready",
+    title: "Studio · Petra Tower · Carmelitas",
+    location: "Carmelitas · 600 m from Shopping del Sol",
+    image: "img/rs-003.jpg",
+    highlight: "Furnished studio with parking, high floor, in Paraguay's tallest building",
+    facts: [
+      "31 m² studio · sold furnished · high floor",
+      "Parking space included",
+      "Building: 44 levels, 172 m, 200 apartments",
+      "Pool, gym, barbecue lounges, solarium deck, playroom, coffee deck"
+    ],
+    delivery: "Delivered October 2025",
+    payment: "Cash",
+    price: "USD 105,000",
+    priceNote: "Asking price, list of Oct 2026 · availability confirmed 29 Dec 2026 · parking included"
+  },
+  {
+    ref: "LC-RS-004",
+    channel: "resales",
+    kind: "apartment",
+    stage: "ready",
+    title: "1-bedroom · Spirit Villa Morra · Villa Morra",
+    location: "Villa Morra · 500 m from Shopping Mariscal",
+    image: "img/rs-004.jpg",
+    highlight: "Furnished 1-bedroom under USD 100k, 500 m from Shopping Mariscal",
+    facts: [
+      "49 m² · 1 bedroom · sold furnished",
+      "Building: 9 levels, 21 apartments",
+      "Pool, gym, coworking, solarium deck, climatized barbecue lounge, laundry"
+    ],
+    delivery: "Delivered July 2024",
+    payment: "Cash",
+    price: "USD 95,000",
+    priceNote: "Asking price, list of Oct 2026 · availability confirmed 29 Dec 2026 · USD 1,939/m²"
+  },
+  {
+    ref: "LC-RS-005",
+    channel: "resales",
+    kind: "apartment",
+    stage: "ready",
+    title: "2-bedroom · Life Mariscal · Recoleta",
+    location: "Recoleta · 400 m from Shopping Mariscal",
+    image: "img/rs-005.jpg",
+    highlight: "74 m² 2-bedroom with parking at about USD 1,770/m²",
+    facts: [
+      "74 m² · 2 bedrooms · unfurnished",
+      "Parking space included",
+      "Building: 9 levels, 31 apartments · first Life building with EV charging and biometric locks",
+      "Pool, gym, climatized barbecue lounge, pet area, laundry, solarium deck"
+    ],
+    delivery: "Delivered February 2024",
+    payment: "Cash",
+    price: "USD 131,000",
+    priceNote: "Asking price, list of Oct 2026 · availability confirmed 29 Dec 2026 · parking included"
+  },
+  {
+    ref: "LC-RS-006",
+    channel: "resales",
+    kind: "apartment",
+    stage: "ready",
+    title: "1-bedroom · First Living · Mariscal",
+    location: "Barrio Mariscal · 450 m from Shopping Mariscal",
+    image: "img/rs-006.jpg",
+    highlight: "Furnished, 2 parking spaces, already rented short-term",
+    facts: [
+      "47 m² · 1 bedroom · 1 bathroom · private balcony",
+      "2 parking spaces included · sold furnished and fully equipped",
+      "Building: 14 levels, 67 units · rooftop pool, climatized lounge, gym",
+      "24h security, CCTV, fire sprinklers in every room"
+    ],
+    delivery: "Delivered April 2024",
+    payment: "Cash · terms agreed between buyer and seller",
+    occupancy: "Rented short-term today through a management company · above 90% occupancy on Airbnb · net rent last 12 months USD 8,939 (seller's figure, not guaranteed)",
+    price: "USD 143,200",
+    priceNote: "Asking price, Dec 2026 · includes 2 parking spaces and furniture"
+  },
+  {
+    ref: "LC-RS-007",
+    channel: "resales",
+    kind: "land",
+    stage: "ready",
+    title: "240 m² plot · Bosque Lago · Nueva Asunción",
+    location: "Nueva Asunción · 3 min from the first exit after the Héroes del Chaco bridge",
+    image: "img/rs-007.jpg",
+    highlight: "Below the developer's current cash price for the same size",
+    facts: [
+      "240 m² residential plot, buildable now",
+      "Gated community: 24/7 guarded main entrance, high perimeter wall",
+      "3-hectare natural lake with lighting · walking circuits of 1.3 and 2.3 km",
+      "Masterplan amenities: 50 m Olympic pool, 4 padel, 4 tennis and 2 volleyball courts, football, mini-golf, gym, restaurant, daycare, mini-market",
+      "Built above the Paraguay River's highest level of the last 120 years (developer data)"
+    ],
+    delivery: "Buildable now",
+    payment: "Cash",
+    price: "USD 42,000",
+    priceNote: "Asking price, Dec 2026 · USD 175/m² · developer's cash price for 240 m² plots: from USD 45,154 (29 Dec 2026)"
+  },
   {
     ref: "LC-RE-013",
     geo: [-25.283975, -57.523198],
     area: "Luque",
     channel: "real-estate",
-    status: "open",
     title: "Alto Bosco City Forest · Luque",
     location: "Av. Salim Yubi, Campo Grande, Luque · 300 m from the Tape Tuja corridor (being widened), near Ñu Guasú park and the airport",
     image: "img/alto-bosco.jpg",
@@ -892,7 +1032,6 @@ const OPPORTUNITIES = [
     geo: [-25.25425, -57.55352],
     area: "Loma Pytã",
     channel: "real-estate",
-    status: "open",
     title: "LIVO Botánico · Loma Pytã",
     location: "Corner of Aregua and Tte. Gregorio Villalba, Loma Pytã · 5 min by car from Shopping del Sol",
     image: "img/livo.jpg",
@@ -914,7 +1053,6 @@ const OPPORTUNITIES = [
     geo: [-25.282377, -57.570131],
     area: "Manorá",
     channel: "real-estate",
-    status: "open",
     title: "First Vista · Manorá",
     location: "Manorá, Asunción · 50 m from Shopping del Sol · 8-min walk to the WTC",
     image: "img/first-vista.jpg",
@@ -936,7 +1074,6 @@ const OPPORTUNITIES = [
     geo: [-25.287707, -57.568218],
     area: "Ycuá Satí, Recoleta",
     channel: "real-estate",
-    status: "open",
     title: "Bruselas Plaza · Recoleta",
     location: "Bruselas & Prof. Vasconcellos, Ycuá Satí, Asunción · steps from the WTC and Paseo 55 area",
     image: "img/bruselas.jpg",
@@ -957,7 +1094,6 @@ const OPPORTUNITIES = [
     geo: [-25.32311, -57.51959],
     area: "San Lorenzo",
     channel: "real-estate",
-    status: "open",
     title: "Torres Pinedo · San Lorenzo",
     location: "On the Pinedo Shopping block, San Lorenzo · 500 m from Hospital de Clínicas · 700 m from UNA",
     image: "img/torres-pinedo.jpg",
@@ -979,7 +1115,6 @@ const OPPORTUNITIES = [
     geo: [-25.314532, -57.524051],
     area: "Laguna Grande",
     channel: "real-estate",
-    status: "open",
     title: "Porta 06 · Laguna Grande",
     location: "Laguna Grande · 1 km from Hospital de Clínicas · near Shopping Pinedo and the UNA campus",
     image: "img/porta06.jpg",
@@ -1001,7 +1136,6 @@ const OPPORTUNITIES = [
     geo: [-25.26331, -57.51129],
     area: "Monte Alto, Luque",
     channel: "real-estate",
-    status: "open",
     title: "Porta 04 · Monte Alto",
     location: "Monte Alto, Luque · 1 min from the CONMEBOL Convention Center · 4 min from the airport",
     image: "img/porta04.jpg",
@@ -1022,7 +1156,6 @@ const OPPORTUNITIES = [
     geo: [-25.235139, -57.534040],
     area: "Mariano Roque Alonso",
     channel: "real-estate",
-    status: "open",
     title: "Lumen Studios · Student rentals",
     location: "Mariano Roque Alonso · 550 m from UMAX (7-min walk)",
     image: "img/lumen.jpg",
@@ -1043,7 +1176,6 @@ const OPPORTUNITIES = [
     geo: [-25.2690, -57.4880],
     area: "Luque",
     channel: "project-funding",
-    status: "open",
     title: "Duplex construction · Luque",
     location: "Luque, Greater Asunción · Local developer, 75+ projects delivered",
     image: "img/duplex.jpg",
@@ -1069,7 +1201,6 @@ const OPPORTUNITIES = [
     geo: [-25.29283, -57.58719],
     area: "Recoleta",
     channel: "real-estate",
-    status: "open",
     title: "Spirit Recoleta · Airbnb-ready apartments",
     location: "MacArthur & J. E. Estigarribia, Recoleta, Asunción · Grupo Petra",
     image: "img/spirit.jpg",
@@ -1090,7 +1221,6 @@ const OPPORTUNITIES = [
     geo: [-25.29384, -57.58317],
     area: "Recoleta",
     channel: "real-estate",
-    status: "open",
     title: "Royale · Design by Pininfarina",
     location: "Recoleta, Asunción · Grupo Petra",
     image: "img/royale.jpg",
@@ -1110,7 +1240,6 @@ const OPPORTUNITIES = [
     geo: [-25.28557, -57.54382],
     area: "Madame Lynch",
     channel: "real-estate",
-    status: "open",
     title: "Novus Park · Residential apartments",
     location: "Near Av. Madame Lynch, Asunción · 11 min to Shopping del Sol & WTC",
     image: "img/novus-park.jpg",
@@ -1129,7 +1258,6 @@ const OPPORTUNITIES = [
     geo: [-25.23309, -57.53569],
     area: "Loma Pytã",
     channel: "real-estate",
-    status: "open",
     title: "Altea Hub · Student studios",
     location: "Loma Pytã, Asunción · 500 m from UMAX",
     image: "img/altea-hub.jpg",
@@ -1146,16 +1274,19 @@ const OPPORTUNITIES = [
 ];
 /* =================================== */
 
+const KIND  = { apartment: "Apartment", house: "House", land: "Land" };
+const STAGE = { assignment: "Contract assignment", ready: "Ready to move in" };
+
 const grid = document.getElementById("grid");
 const filtersEl = document.getElementById("filters");
-let state = { channel: "real-estate", status: "all" };
+let state = { channel: "real-estate" };
 try { const s = JSON.parse(localStorage.getItem("lc-filters")); if (s && CHANNELS[s.channel]) state.channel = s.channel; } catch(e) {}
 
 const waLink = (text) => "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function buildFilters(){
-  const items = Object.entries(CHANNELS).map(([v,c]) => ({k:"channel", v, label:c.label, color:c.color, n:OPPORTUNITIES.filter(o=>o.channel===v && o.status==="open").length}));
+  const items = Object.entries(CHANNELS).map(([v,c]) => ({k:"channel", v, label:c.label, color:c.color, n:OPPORTUNITIES.filter(o=>o.channel===v).length}));
   filtersEl.innerHTML = items.map(i => i.sep ? '<span class="sep" aria-hidden="true"></span>' :
     `<button class="chip" type="button" data-k="${i.k}" data-v="${i.v}" aria-pressed="${state[i.k]===i.v}">${i.color?`<span class="dot" style="background:${i.color}"></span>`:""}${esc(i.label)}<span class="count">${i.n}</span></button>`).join("");
 }
@@ -1196,26 +1327,26 @@ function updateMap(list){
 }
 function render(){
   const list = OPPORTUNITIES
-    .filter(o => (state.channel==="all"||o.channel===state.channel) && (state.status==="all"||o.status===state.status))
-    .sort((a,b) => (a.status==="open"?0:1)-(b.status==="open"?0:1));
+    .filter(o => state.channel==="all"||o.channel===state.channel);
   updateMap(list);
+  const note = document.getElementById("channel-note"), chn = CHANNELS[state.channel];
+  if (chn && chn.notice) { note.innerHTML = `<b>${esc(chn.notice.title)}</b>${esc(chn.notice.text)}`; note.hidden = false; }
+  else note.hidden = true;
   if (!list.length){
     const ch = CHANNELS[state.channel];
-    grid.innerHTML = `<div class="empty"><b>No ${state.status==="funded"?"funded":"open"} opportunity${ch?" in "+esc(ch.label):""} right now.</b>New deals are posted in the WhatsApp channels first. Message us to be notified.</div>`;
+    grid.innerHTML = `<div class="empty"><b>No opportunity${ch?" in "+esc(ch.label):""} right now.</b>New deals are posted in the WhatsApp channels first. Message us to be notified.</div>`;
     return;
   }
   grid.innerHTML = list.map(o => {
     const ch = CHANNELS[o.channel];
-    const open = o.status === "open";
-    const cta = open
-      ? `<a class="cta" href="${waLink(`Hi Hugo, I'd like the full sheet for ${o.title} (${o.ref}).`)}" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>Request the full sheet</a>`
-      : `<span class="cta ghost">Funded · closed to new investors</span>`;
+    const cta = `<a class="cta" href="${waLink(`Hi Hugo, I'd like the full sheet for ${o.title} (${o.ref}).`)}" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>Request the full sheet</a>`;
+    const resale = o.channel === "resales";
+    const sub = resale ? [KIND[o.kind], STAGE[o.stage] && (o.kind==="land" && o.stage==="ready" ? "Ready to build" : STAGE[o.stage])].filter(Boolean).join(" · ") : "";
     const fund = o.channel === "project-funding";
-    return `<article id="card-${esc(o.ref)}" class="card ${open?"":"is-funded"} ${fund?"fund":""}">
+    return `<article id="card-${esc(o.ref)}" class="card ${fund?"fund":""}">
       <div class="media">
         <img src="${esc(o.image)}" alt="${esc(o.title)}" loading="lazy">
-        <div class="badges"><span class="badge" style="background:${ch.color}">${esc(ch.label)}</span></div>
-        <span class="status ${open?"open":"funded"}">${open?"Open":"Funded"}</span>
+        <div class="badges"><span class="badge" style="background:${ch.color}">${esc(sub||ch.label)}</span></div>
       </div>
       <div class="body">
         <div class="ref">REF. ${esc(o.ref)}</div>
@@ -1225,8 +1356,10 @@ function render(){
         ${o.kpis?`<div class="kpis">${o.kpis.map(k=>`<div class="kpi"><span>${esc(k.l)}</span><b>${esc(k.v)}</b><small>${esc(k.n)}</small></div>`).join("")}</div>`:""}
         <ul class="facts">${o.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
         ${o.delivery||o.payment?`<dl class="meta">${o.delivery?`<div><dt>Timeline</dt><dd>${esc(o.delivery)}</dd></div>`:""}${o.payment?`<div><dt>Payment</dt><dd>${esc(o.payment)}</dd></div>`:""}</dl>`:""}
+        ${o.occupancy?`<dl class="meta"><div><dt>Occupancy</dt><dd>${esc(o.occupancy)}</dd></div></dl>`:""}
         ${o.hold||o.fx?`<dl class="meta">${o.hold?`<div><dt>You hold</dt><dd>${esc(o.hold)}</dd></div>`:""}${o.fx?`<div><dt>Currency</dt><dd>${esc(o.fx)}</dd></div>`:""}</dl>`:""}
         <div class="price"><b>${esc(o.price)}</b><span>${esc(o.priceNote||"")}</span></div>
+        ${resale?`<div class="seller-note">Information provided by the seller. Title, debts and fees are checked by the notary before signing.</div>`:""}
         ${cta}
       </div>
     </article>`;
@@ -1240,10 +1373,8 @@ filtersEl.addEventListener("click", e => {
   buildFilters(); render();
 });
 
-document.getElementById("s-open").textContent = OPPORTUNITIES.filter(o=>o.status==="open").length;
-const nFunded = OPPORTUNITIES.filter(o=>o.status==="funded").length;
-document.getElementById("s-funded").textContent = nFunded;
-if (!nFunded) document.getElementById("stat-funded").style.display = "none";
+document.getElementById("s-open").textContent = OPPORTUNITIES.length;
+document.getElementById("s-ch").textContent = Object.keys(CHANNELS).length;
 document.getElementById("updated").textContent = LAST_UPDATED;
 document.getElementById("wa-text").textContent = WHATSAPP_DISPLAY;
 document.getElementById("wa-main").href = waLink("Hi Hugo, I'm writing from the Lapacho Circle opportunities page.");
